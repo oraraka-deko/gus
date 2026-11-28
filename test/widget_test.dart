@@ -4,6 +4,7 @@ import 'package:gus/main.dart';
 import 'package:gus/models/widget_config.dart';
 import 'package:gus/state/project_state_manager.dart';
 import 'package:gus/state/project_storage.dart';
+import 'package:gus/widgets/device_frame.dart';
 
 void main() {
   testWidgets('renders the editor palette and model-backed preview', (
@@ -17,6 +18,7 @@ void main() {
     expect(find.text('Layout Widget'), findsOneWidget);
     expect(find.text('We Have Special Food'), findsOneWidget);
     expect(find.text('Next'), findsOneWidget);
+    expect(find.byType(DeviceFrame), findsOneWidget);
   });
 
   testWidgets('Row configuration changes the rendered model', (

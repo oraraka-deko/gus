@@ -1,6 +1,10 @@
+import 'dart:math' as math;
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/widget_model.dart';
+import 'device_frame.dart';
+import 'device_preset.dart';
 import 'editor_drag_data.dart';
 import 'editor_theme.dart';
 import 'phone_preview.dart';
@@ -36,19 +40,45 @@ class CanvasArea extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final maxHeight = constraints.maxHeight - 42;
-          final scale = (maxHeight / 638).clamp(0.65, 1.0) * zoom;
+          const device = DevicePreset.iphone;
+          final frameHeight = device.height + 30;
+          final frameWidth = device.width + 36;
+          final fitScale = math
+              .min(
+                maxHeight / frameHeight,
+                (constraints.maxWidth - 48) / frameWidth,
+              )
+              .clamp(0.65, 1.0);
+          final scale = fitScale * zoom;
           return Stack(
             alignment: Alignment.center,
             children: [
               Transform.scale(
                 scale: scale,
-                child: PhonePreview(
-                  tree: tree,
-                  selectedWidgetId: selectedWidgetId,
-                  hoveredWidgetId: hoveredWidgetId,
-                  onSelectWidget: onSelectWidget,
-                  onHoverWidget: onHoverWidget,
-                  onDropWidget: onDropWidget,
+                child: DeviceFrame(
+                  device: device,
+                  child: MediaQuery(
+                    data: MediaQuery.of(context).copyWith(
+                      size: Size(device.width, device.height),
+                      padding: EdgeInsets.only(
+                        top: device.safeTop,
+                        bottom: device.safeBottom,
+                      ),
+                      viewPadding: EdgeInsets.only(
+                        top: device.safeTop,
+                        bottom: device.safeBottom,
+                      ),
+                      viewInsets: EdgeInsets.zero,
+                    ),
+                    child: PhonePreview(
+                      tree: tree,
+                      selectedWidgetId: selectedWidgetId,
+                      hoveredWidgetId: hoveredWidgetId,
+                      onSelectWidget: onSelectWidget,
+                      onHoverWidget: onHoverWidget,
+                      onDropWidget: onDropWidget,
+                    ),
+                  ),
                 ),
               ),
               Positioned(

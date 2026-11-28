@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/widget_config.dart';
 import '../models/widget_model.dart';
+import 'device_preset.dart';
 import 'editor_drag_data.dart';
 import 'editor_theme.dart';
 
@@ -29,28 +30,20 @@ class PhonePreview extends StatelessWidget {
       tree.configs['backgroundColor'] as String? ?? 'FF3D59E8',
     );
     final roots = tree.rootNodes.where((node) => node.isVisible).toList();
-    return Container(
-      width: 316,
-      height: 638,
-      padding: const EdgeInsets.all(5),
-      decoration: BoxDecoration(
-        color: const Color(0xFF48494C),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(3),
-        child: ColoredBox(
-          color: background,
-          child: roots.isEmpty
-              ? const Center(child: Text('Drop a widget here'))
-              : Align(
-                  alignment: Alignment.topCenter,
-                  child: Padding(
-                    padding: const EdgeInsets.only(top: 90),
-                    child: _buildNode(roots.first),
-                  ),
+    return SizedBox(
+      width: DevicePreset.iphone.width,
+      height: DevicePreset.iphone.height,
+      child: ColoredBox(
+        color: background,
+        child: roots.isEmpty
+            ? const Center(child: Text('Drop a widget here'))
+            : Align(
+                alignment: Alignment.topCenter,
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 90),
+                  child: _buildNode(roots.first),
                 ),
-        ),
+              ),
       ),
     );
   }
