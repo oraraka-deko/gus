@@ -13,6 +13,9 @@ class CanvasArea extends StatelessWidget {
   const CanvasArea({
     required this.zoom,
     required this.tree,
+    required this.appName,
+    required this.screenName,
+    required this.isRunMode,
     required this.selectedWidgetId,
     required this.hoveredWidgetId,
     required this.onSelectWidget,
@@ -25,6 +28,9 @@ class CanvasArea extends StatelessWidget {
 
   final double zoom;
   final WidgetTree tree;
+  final String appName;
+  final String screenName;
+  final bool isRunMode;
   final String? selectedWidgetId;
   final String? hoveredWidgetId;
   final ValueChanged<String> onSelectWidget;
@@ -35,6 +41,8 @@ class CanvasArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+
+    
     return Container(
       color: const Color(0xFF303133),
       child: LayoutBuilder(
@@ -72,6 +80,9 @@ class CanvasArea extends StatelessWidget {
                     ),
                     child: PhonePreview(
                       tree: tree,
+                      appName: appName,
+                      screenName: screenName,
+                      isRunMode: isRunMode,
                       selectedWidgetId: selectedWidgetId,
                       hoveredWidgetId: hoveredWidgetId,
                       onSelectWidget: onSelectWidget,

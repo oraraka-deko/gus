@@ -1,14 +1,19 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/widget_config.dart';
 import '../models/widget_model.dart';
-import 'device_preset.dart';
 import 'editor_drag_data.dart';
 import 'editor_theme.dart';
+import 'local_image_provider.dart';
 
 class PhonePreview extends StatelessWidget {
   const PhonePreview({
     required this.tree,
+    required this.appName,
+    required this.screenName,
+    required this.isRunMode,
     required this.selectedWidgetId,
     required this.hoveredWidgetId,
     required this.onSelectWidget,
@@ -18,6 +23,9 @@ class PhonePreview extends StatelessWidget {
   });
 
   final WidgetTree tree;
+  final String appName;
+  final String screenName;
+  final bool isRunMode;
   final String? selectedWidgetId;
   final String? hoveredWidgetId;
   final ValueChanged<String> onSelectWidget;
@@ -30,82 +38,68 @@ class PhonePreview extends StatelessWidget {
       tree.configs['backgroundColor'] as String? ?? 'FF3D59E8',
     );
     final roots = tree.rootNodes.where((node) => node.isVisible).toList();
-    return SizedBox(
-      width: DevicePreset.iphone.width,
-      height: DevicePreset.iphone.height,
-      child: ColoredBox(
-        color: background,
-        child: roots.isEmpty
-            ? const Center(child: Text('Drop a widget here'))
-            : Align(
-                alignment: Alignment.topCenter,
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 90),
-                  child: _buildNode(roots.first),
-                ),
-              ),
+    final content = roots.isEmpty
+        ? Center(
+            child: Text(
+              isRunMode
+                  ? 'This screen has no widgets yet'
+                  : 'Drop a widget here',
+            ),
+          )
+        : Align(
+            alignment: Alignment.topCenter,
+            child: Padding(
+              padding: EdgeInsets.only(top: isRunMode ? 0 : 90),
+              child: _buildNode(roots.first, interactive: !isRunMode),
+            ),
+          );
+    return MaterialApp(
+      key: const ValueKey('run-preview-app'),
+      debugShowCheckedModeBanner: false,
+      theme: ThemeData(
+        colorScheme: ColorScheme.fromSeed(seedColor: EditorColors.accent),
+        useMaterial3: true,
+      ),
+      home: Scaffold(
+        key: const ValueKey('run-preview-scaffold'),
+        appBar: AppBar(title: Text(screenName)),
+        drawer: _PreviewDrawer(appName: appName),
+        body: SizedBox.expand(
+          child: ColoredBox(color: background, child: content),
+        ),
       ),
     );
   }
 
-  Widget _buildNode(WidgetModel model) {
+  Widget _buildNode(WidgetModel model, {required bool interactive}) {
     final children = tree
         .childrenOf(model.id)
         .where((child) => child.isVisible)
-        .map(_buildNode)
+        .map((child) => _buildNode(child, interactive: interactive))
         .toList();
     final config = model.config;
     late final Widget content;
     switch (config) {
       case RowConfig():
-        content = Padding(
-          padding: EdgeInsets.all(config.padding),
-          child: Row(
-            mainAxisAlignment: _mainAxis(config.mainAxisAlignment),
-            crossAxisAlignment: _crossAxis(config.crossAxisAlignment),
-            mainAxisSize: _mainAxisSize(config.mainAxisSize),
-            children: children,
-          ),
+        content = Row(
+          mainAxisAlignment: _mainAxis(config.mainAxisAlignment),
+          crossAxisAlignment: _crossAxis(config.crossAxisAlignment),
+          mainAxisSize: _mainAxisSize(config.mainAxisSize),
+          children: children,
         );
       case ColumnConfig():
         final spacedChildren = <Widget>[];
         for (var index = 0; index < children.length; index++) {
-          if (index > 0 && config.spacing > 0) {
-            spacedChildren.add(SizedBox(height: config.spacing));
-          }
           spacedChildren.add(children[index]);
         }
-        content = Padding(
-          padding: EdgeInsets.all(config.padding),
-          child: Column(
-            mainAxisAlignment: _mainAxis(config.mainAxisAlignment),
-            crossAxisAlignment: _crossAxis(config.crossAxisAlignment),
-            mainAxisSize: _mainAxisSize(config.mainAxisSize),
-            children: spacedChildren,
-          ),
+        content = Column(
+          mainAxisAlignment: _mainAxis(config.mainAxisAlignment),
+          crossAxisAlignment: _crossAxis(config.crossAxisAlignment),
+          mainAxisSize: _mainAxisSize(config.mainAxisSize),
+          children: spacedChildren,
         );
       case ImageConfig():
-        content = config.source.isEmpty
-            ? SizedBox(
-                width: config.width,
-                height: config.height,
-                child: const CustomPaint(painter: _FoodPainter()),
-              )
-            : config.source.startsWith('assets/')
-            ? Image.asset(
-                config.source,
-                width: config.width,
-                height: config.height,
-                fit: _boxFit(config.fit),
-                errorBuilder: (_, _, _) => const _ImagePlaceholder(),
-              )
-            : Image.network(
-                config.source,
-                width: config.width,
-                height: config.height,
-                fit: _boxFit(config.fit),
-                errorBuilder: (_, _, _) => const _ImagePlaceholder(),
-              );
+        content = _buildImage(config);
       case TextConfig():
         content = Text(
           config.data,
@@ -157,6 +151,7 @@ class PhonePreview extends StatelessWidget {
           ),
         );
     }
+    if (!interactive) return content;
     return _WidgetDropTarget(
       model: model,
       isSelected: selectedWidgetId == model.id,
@@ -167,6 +162,202 @@ class PhonePreview extends StatelessWidget {
       child: content,
     );
   }
+
+  Widget _buildImage(ImageConfig config) {
+    if (config.source.isEmpty) {
+      return SizedBox(
+        width: config.width,
+        height: config.height,
+        child: const CustomPaint(painter: _FoodPainter()),
+      );
+    }
+
+    final frameBuilder = config.frameBuilder == 'fadeIn'
+        ? (
+            BuildContext context,
+            Widget child,
+            int? frame,
+            bool wasSynchronouslyLoaded,
+          ) => AnimatedOpacity(
+            opacity: frame == null ? 0 : 1,
+            duration: const Duration(milliseconds: 250),
+            child: child,
+          )
+        : null;
+    final loadingBuilder = config.loadingBuilder == 'progress'
+        ? (BuildContext context, Widget child, ImageChunkEvent? progress) =>
+              progress == null
+              ? child
+              : const Center(child: CircularProgressIndicator())
+        : null;
+    final ImageErrorWidgetBuilder errorBuilder = switch (config.errorBuilder) {
+      'icon' => (_, _, _) => const Icon(Icons.broken_image_outlined),
+      'none' => (_, _, _) => const SizedBox.shrink(),
+      _ => (_, _, _) => const _ImagePlaceholder(),
+    };
+    final sourceUri = Uri.tryParse(config.source);
+    final isNetworkImage =
+        sourceUri?.scheme == 'http' || sourceUri?.scheme == 'https';
+    final semanticLabel = config.semanticLabel.isEmpty
+        ? null
+        : config.semanticLabel;
+    final color = _optionalColor(config.color);
+    final opacity = AlwaysStoppedAnimation<double>(
+      config.opacity.clamp(0, 1).toDouble(),
+    );
+    final colorBlendMode = _optionalBlendMode(config.colorBlendMode);
+    final fit = _boxFit(config.fit);
+    final alignment = _alignment(config.alignment);
+    final repeat = _imageRepeat(config.repeat);
+    final centerSlice = config.centerSlice.length == 4
+        ? Rect.fromLTRB(
+            config.centerSlice[0],
+            config.centerSlice[1],
+            config.centerSlice[2],
+            config.centerSlice[3],
+          )
+        : null;
+    final filterQuality = _filterQuality(config.filterQuality);
+    final cacheWidth = config.cacheWidth > 0 ? config.cacheWidth : null;
+    final cacheHeight = config.cacheHeight > 0 ? config.cacheHeight : null;
+
+    if (isNetworkImage) {
+      return Image.network(
+        config.source,
+        scale: config.scale,
+        frameBuilder: frameBuilder,
+        loadingBuilder: loadingBuilder,
+        errorBuilder: errorBuilder,
+        semanticLabel: semanticLabel,
+        excludeFromSemantics: config.excludeFromSemantics,
+        width: config.width,
+        height: config.height,
+        color: color,
+        opacity: opacity,
+        colorBlendMode: colorBlendMode,
+        fit: fit,
+        alignment: alignment,
+        repeat: repeat,
+        centerSlice: centerSlice,
+        matchTextDirection: config.matchTextDirection,
+        gaplessPlayback: config.gaplessPlayback,
+        filterQuality: filterQuality,
+        isAntiAlias: config.isAntiAlias,
+        headers: config.headers.isEmpty ? null : config.headers,
+        cacheWidth: cacheWidth,
+        cacheHeight: cacheHeight,
+        useLogicalCacheSize: config.useLogicalCacheSize,
+        webHtmlElementStrategy: _webHtmlElementStrategy(
+          config.webHtmlElementStrategy,
+        ),
+      );
+    }
+
+    final ImageProvider<Object>? imageProvider;
+    if (config.source.startsWith('assets/')) {
+      imageProvider = ExactAssetImage(config.source, scale: config.scale);
+    } else if (config.source.startsWith('data:image/')) {
+      final separator = config.source.indexOf(',');
+      if (separator < 0) return const _ImagePlaceholder();
+      try {
+        imageProvider = MemoryImage(
+          base64Decode(config.source.substring(separator + 1)),
+          scale: config.scale,
+        );
+      } on FormatException {
+        return const _ImagePlaceholder();
+      }
+    } else {
+      final filePath = sourceUri?.scheme == 'file'
+          ? sourceUri!.toFilePath()
+          : config.source;
+      imageProvider = localImageProvider(filePath, scale: config.scale);
+    }
+    if (imageProvider == null) return const _ImagePlaceholder();
+
+    return Image(
+      image: ResizeImage.resizeIfNeeded(
+        cacheWidth,
+        cacheHeight,
+        imageProvider,
+        useLogicalSize: config.useLogicalCacheSize,
+      ),
+      frameBuilder: frameBuilder,
+      loadingBuilder: loadingBuilder,
+      errorBuilder: errorBuilder,
+      semanticLabel: semanticLabel,
+      excludeFromSemantics: config.excludeFromSemantics,
+      width: config.width,
+      height: config.height,
+      color: color,
+      opacity: opacity,
+      colorBlendMode: colorBlendMode,
+      fit: fit,
+      alignment: alignment,
+      repeat: repeat,
+      centerSlice: centerSlice,
+      matchTextDirection: config.matchTextDirection,
+      gaplessPlayback: config.gaplessPlayback,
+      filterQuality: filterQuality,
+      isAntiAlias: config.isAntiAlias,
+    );
+  }
+
+  static Color? _optionalColor(String value) {
+    if (value.isEmpty) return null;
+    final hex = value.replaceFirst('#', '');
+    if (!RegExp(r'^(?:[0-9a-fA-F]{6}|[0-9a-fA-F]{8})$').hasMatch(hex)) {
+      return null;
+    }
+    return Color(int.parse(hex.length == 6 ? 'FF$hex' : hex, radix: 16));
+  }
+
+  static BlendMode? _optionalBlendMode(String value) {
+    if (value.isEmpty) return null;
+    for (final mode in BlendMode.values) {
+      if (mode.name == value) return mode;
+    }
+    return null;
+  }
+
+  static AlignmentGeometry _alignment(String value) => switch (value) {
+    'topLeft' => Alignment.topLeft,
+    'topCenter' => Alignment.topCenter,
+    'topRight' => Alignment.topRight,
+    'centerLeft' => Alignment.centerLeft,
+    'centerRight' => Alignment.centerRight,
+    'bottomLeft' => Alignment.bottomLeft,
+    'bottomCenter' => Alignment.bottomCenter,
+    'bottomRight' => Alignment.bottomRight,
+    'topStart' => AlignmentDirectional.topStart,
+    'topEnd' => AlignmentDirectional.topEnd,
+    'centerStart' => AlignmentDirectional.centerStart,
+    'centerEnd' => AlignmentDirectional.centerEnd,
+    'bottomStart' => AlignmentDirectional.bottomStart,
+    'bottomEnd' => AlignmentDirectional.bottomEnd,
+    _ => Alignment.center,
+  };
+
+  static ImageRepeat _imageRepeat(String value) => switch (value) {
+    'repeat' => ImageRepeat.repeat,
+    'repeatX' => ImageRepeat.repeatX,
+    'repeatY' => ImageRepeat.repeatY,
+    _ => ImageRepeat.noRepeat,
+  };
+
+  static FilterQuality _filterQuality(String value) => switch (value) {
+    'none' => FilterQuality.none,
+    'low' => FilterQuality.low,
+    'high' => FilterQuality.high,
+    _ => FilterQuality.medium,
+  };
+
+  static WebHtmlElementStrategy _webHtmlElementStrategy(String value) =>
+      switch (value) {
+        'fallback' => WebHtmlElementStrategy.fallback,
+        'prefer' => WebHtmlElementStrategy.prefer,
+        _ => WebHtmlElementStrategy.never,
+      };
 
   static MainAxisAlignment _mainAxis(String value) => switch (value) {
     'start' => MainAxisAlignment.start,
@@ -223,6 +414,44 @@ class PhonePreview extends StatelessWidget {
     final hex = value.replaceFirst('#', '');
     final normalized = hex.length == 6 ? 'FF$hex' : hex;
     return Color(int.tryParse(normalized, radix: 16) ?? 0xFF3D59E8);
+  }
+}
+
+class _PreviewDrawer extends StatelessWidget {
+  const _PreviewDrawer({required this.appName});
+
+  final String appName;
+
+  @override
+  Widget build(BuildContext context) {
+    void closeDrawer() => Navigator.of(context).pop();
+
+    return Drawer(
+      child: SafeArea(
+        child: Column(
+          children: [
+            UserAccountsDrawerHeader(
+              accountName: Text(appName),
+              accountEmail: const Text('App preview'),
+              currentAccountPicture: const CircleAvatar(
+                child: Icon(Icons.widgets_outlined),
+              ),
+            ),
+            ListTile(
+              leading: const Icon(Icons.home_outlined),
+              title: const Text('Preview Home'),
+              selected: true,
+              onTap: closeDrawer,
+            ),
+            ListTile(
+              leading: const Icon(Icons.settings_outlined),
+              title: const Text('Settings'),
+              onTap: closeDrawer,
+            ),
+          ],
+        ),
+      ),
+    );
   }
 }
 

@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../models/project_models.dart';
@@ -12,6 +14,8 @@ class InspectorPanel extends StatelessWidget {
     required this.selectedWidget,
     required this.onScreenChanged,
     required this.onUpdateWidget,
+    required this.onPickImageFile,
+    required this.onPasteImageSource,
     required this.onWidgetStatusChanged,
     required this.onMoveUp,
     required this.onMoveDown,
@@ -26,6 +30,8 @@ class InspectorPanel extends StatelessWidget {
   final WidgetModel? selectedWidget;
   final ValueChanged<String> onScreenChanged;
   final void Function(WidgetModel widget, WidgetConfig config) onUpdateWidget;
+  final Future<String?> Function() onPickImageFile;
+  final Future<String?> Function() onPasteImageSource;
   final ValueChanged<WidgetModel> onWidgetStatusChanged;
   final VoidCallback onMoveUp;
   final VoidCallback onMoveDown;
@@ -415,27 +421,28 @@ class InspectorPanel extends StatelessWidget {
           ),
         ];
       case ImageConfig():
+        final centerSlice = config.centerSlice.length == 4
+            ? List<double>.of(config.centerSlice)
+            : <double>[
+                config.width / 3,
+                config.height / 3,
+                config.width * 2 / 3,
+                config.height * 2 / 3,
+              ];
+        void updateCenterSlice(int index, double value) {
+          final values = config.centerSlice.length == 4
+              ? List<double>.of(config.centerSlice)
+              : List<double>.of(centerSlice);
+          values[index] = value;
+          update(config.copyWith(centerSlice: values));
+        }
         return [
-          _TextOption(
+          _ImageSourceOption(
             key: ValueKey('${widget.id}-image-source'),
-            label: 'Image Source',
             value: config.source,
-            onChanged: (value) => update(
-              ImageConfig(
-                source: value,
-                fit: config.fit,
-                width: config.width,
-                height: config.height,
-              ),
-            ),
-            onSubmit: (value) => update(
-              ImageConfig(
-                source: value,
-                fit: config.fit,
-                width: config.width,
-                height: config.height,
-              ),
-            ),
+            onChanged: (value) => update(config.copyWith(source: value)),
+            onPickFile: onPickImageFile,
+            onPaste: onPasteImageSource,
           ),
           _EnumOption<String>(
             key: ValueKey('${widget.id}-image-fit'),
@@ -450,42 +457,212 @@ class InspectorPanel extends StatelessWidget {
               'none',
               'scaleDown',
             ],
-            onChanged: (value) => update(
-              ImageConfig(
-                source: config.source,
-                fit: value,
-                width: config.width,
-                height: config.height,
-              ),
-            ),
+            onChanged: (value) => update(config.copyWith(fit: value)),
           ),
           _NumberOption(
             key: ValueKey('${widget.id}-image-width'),
             label: 'Width',
             value: config.width,
             max: 300,
-            onChanged: (value) => update(
-              ImageConfig(
-                source: config.source,
-                fit: config.fit,
-                width: value,
-                height: config.height,
-              ),
-            ),
+            onChanged: (value) => update(config.copyWith(width: value)),
           ),
           _NumberOption(
             key: ValueKey('${widget.id}-image-height'),
             label: 'Height',
             value: config.height,
             max: 500,
-            onChanged: (value) => update(
-              ImageConfig(
-                source: config.source,
-                fit: config.fit,
-                width: config.width,
-                height: value,
+            onChanged: (value) => update(config.copyWith(height: value)),
+          ),
+          ExpansionTile(
+            key: ValueKey('${widget.id}-image-advanced'),
+            title: const Text('Advanced image options'),
+            children: [
+              _NumberOption(
+                key: ValueKey('${widget.id}-image-scale'),
+                label: 'Scale',
+                value: config.scale,
+                min: 0.1,
+                max: 5,
+                divisions: 49,
+                onChanged: (value) => update(config.copyWith(scale: value)),
               ),
-            ),
+              _TextOption(
+                key: ValueKey('${widget.id}-image-semantic-label'),
+                label: 'Semantic Label',
+                value: config.semanticLabel,
+                onChanged: (value) =>
+                    update(config.copyWith(semanticLabel: value)),
+                onSubmit: (value) =>
+                    update(config.copyWith(semanticLabel: value)),
+              ),
+              _ToggleOption(
+                label: 'Exclude From Semantics',
+                value: config.excludeFromSemantics,
+                onChanged: (value) =>
+                    update(config.copyWith(excludeFromSemantics: value)),
+              ),
+              _TextOption(
+                key: ValueKey('${widget.id}-image-color'),
+                label: 'Color Tint (ARGB hex)',
+                value: config.color,
+                onChanged: (value) => update(config.copyWith(color: value)),
+                onSubmit: (value) => update(config.copyWith(color: value)),
+              ),
+              _NumberOption(
+                key: ValueKey('${widget.id}-image-opacity'),
+                label: 'Opacity',
+                value: config.opacity,
+                max: 1,
+                divisions: 100,
+                onChanged: (value) => update(config.copyWith(opacity: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-blend-mode'),
+                label: 'Color Blend Mode',
+                value: config.colorBlendMode,
+                values: ['', ...BlendMode.values.map((mode) => mode.name)],
+                display: (value) => value.isEmpty ? 'None' : value,
+                onChanged: (value) =>
+                    update(config.copyWith(colorBlendMode: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-alignment'),
+                label: 'Alignment',
+                value: config.alignment,
+                values: const [
+                  'topLeft',
+                  'topCenter',
+                  'topRight',
+                  'centerLeft',
+                  'center',
+                  'centerRight',
+                  'bottomLeft',
+                  'bottomCenter',
+                  'bottomRight',
+                  'topStart',
+                  'topEnd',
+                  'centerStart',
+                  'centerEnd',
+                  'bottomStart',
+                  'bottomEnd',
+                ],
+                onChanged: (value) => update(config.copyWith(alignment: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-repeat'),
+                label: 'Repeat',
+                value: config.repeat,
+                values: const ['noRepeat', 'repeat', 'repeatX', 'repeatY'],
+                onChanged: (value) => update(config.copyWith(repeat: value)),
+              ),
+              _ToggleOption(
+                label: 'Match Text Direction',
+                value: config.matchTextDirection,
+                onChanged: (value) =>
+                    update(config.copyWith(matchTextDirection: value)),
+              ),
+              _ToggleOption(
+                label: 'Gapless Playback',
+                value: config.gaplessPlayback,
+                onChanged: (value) =>
+                    update(config.copyWith(gaplessPlayback: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-filter-quality'),
+                label: 'Filter Quality',
+                value: config.filterQuality,
+                values: const ['none', 'low', 'medium', 'high'],
+                onChanged: (value) =>
+                    update(config.copyWith(filterQuality: value)),
+              ),
+              _ToggleOption(
+                label: 'Anti-alias',
+                value: config.isAntiAlias,
+                onChanged: (value) =>
+                    update(config.copyWith(isAntiAlias: value)),
+              ),
+              _HeadersOption(
+                key: ValueKey('${widget.id}-image-headers'),
+                value: config.headers,
+                onChanged: (value) => update(config.copyWith(headers: value)),
+              ),
+              _NumberOption(
+                key: ValueKey('${widget.id}-image-cache-width'),
+                label: 'Cache Width (0 = automatic)',
+                value: config.cacheWidth.toDouble(),
+                max: 4096,
+                onChanged: (value) =>
+                    update(config.copyWith(cacheWidth: value.round())),
+              ),
+              _NumberOption(
+                key: ValueKey('${widget.id}-image-cache-height'),
+                label: 'Cache Height (0 = automatic)',
+                value: config.cacheHeight.toDouble(),
+                max: 4096,
+                onChanged: (value) =>
+                    update(config.copyWith(cacheHeight: value.round())),
+              ),
+              _ToggleOption(
+                label: 'Use Logical Cache Size',
+                value: config.useLogicalCacheSize,
+                onChanged: (value) =>
+                    update(config.copyWith(useLogicalCacheSize: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-web-strategy'),
+                label: 'Web HTML Element Strategy',
+                value: config.webHtmlElementStrategy,
+                values: const ['never', 'fallback', 'prefer'],
+                onChanged: (value) =>
+                    update(config.copyWith(webHtmlElementStrategy: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-frame-builder'),
+                label: 'Frame Builder',
+                value: config.frameBuilder,
+                values: const ['none', 'fadeIn'],
+                onChanged: (value) =>
+                    update(config.copyWith(frameBuilder: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-loading-builder'),
+                label: 'Loading Builder',
+                value: config.loadingBuilder,
+                values: const ['none', 'progress'],
+                onChanged: (value) =>
+                    update(config.copyWith(loadingBuilder: value)),
+              ),
+              _EnumOption<String>(
+                key: ValueKey('${widget.id}-image-error-builder'),
+                label: 'Error Builder',
+                value: config.errorBuilder,
+                values: const ['placeholder', 'icon', 'none'],
+                onChanged: (value) =>
+                    update(config.copyWith(errorBuilder: value)),
+              ),
+              _ToggleOption(
+                label: 'Use Center Slice',
+                value: config.centerSlice.length == 4,
+                onChanged: (value) => update(
+                  config.copyWith(centerSlice: value ? centerSlice : const []),
+                ),
+              ),
+              if (config.centerSlice.length == 4) ...[
+                for (var index = 0; index < 4; index++)
+                  _NumberOption(
+                    key: ValueKey('${widget.id}-image-center-slice-$index'),
+                    label: [
+                      'Center Slice Left',
+                      'Center Slice Top',
+                      'Center Slice Right',
+                      'Center Slice Bottom',
+                    ][index],
+                    value: config.centerSlice[index],
+                    max: 500,
+                    onChanged: (value) => updateCenterSlice(index, value),
+                  ),
+              ],
+            ],
           ),
         ];
       case EditableTextConfig():
@@ -605,6 +782,199 @@ class InspectorPanel extends StatelessWidget {
   }
 }
 
+class _ImageSourceOption extends StatefulWidget {
+  const _ImageSourceOption({
+    required this.value,
+    required this.onChanged,
+    required this.onPickFile,
+    required this.onPaste,
+    super.key,
+  });
+
+  final String value;
+  final ValueChanged<String> onChanged;
+  final Future<String?> Function() onPickFile;
+  final Future<String?> Function() onPaste;
+
+  @override
+  State<_ImageSourceOption> createState() => _ImageSourceOptionState();
+}
+
+class _ImageSourceOptionState extends State<_ImageSourceOption> {
+  late final TextEditingController _controller;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: _sourceLabel(widget.value));
+  }
+
+  @override
+  void didUpdateWidget(covariant _ImageSourceOption oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) {
+      _controller.text = _sourceLabel(widget.value);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  Future<void> _insertSource(Future<String?> Function() getSource) async {
+    final source = await getSource();
+    if (source == null) return;
+    _controller.text = _sourceLabel(source);
+    widget.onChanged(source);
+  }
+
+  String _sourceLabel(String source) {
+    if (!source.startsWith('data:image/')) return source;
+    final mimeType = source.substring('data:'.length).split(';').first;
+    final encodedLength = source.length - (source.indexOf(',') + 1);
+    final sizeInKb = (encodedLength * 0.75 / 1024).round();
+    return 'Embedded image ($mimeType, $sizeInKb KB)';
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 10, 12, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Image Source',
+          style: TextStyle(color: EditorColors.mutedText),
+        ),
+        const SizedBox(height: 7),
+        Row(
+          children: [
+            Expanded(
+              child: TextField(
+                controller: _controller,
+                onChanged: widget.onChanged,
+                onSubmitted: widget.onChanged,
+                decoration: const InputDecoration(
+                  isDense: true,
+                  filled: true,
+                  fillColor: EditorColors.background,
+                  border: OutlineInputBorder(),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4),
+            IconButton(
+              tooltip: 'Choose image file',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _insertSource(widget.onPickFile),
+              icon: const Icon(Icons.folder_open_outlined, size: 19),
+            ),
+            IconButton(
+              tooltip: 'Paste image, file, or source path',
+              visualDensity: VisualDensity.compact,
+              onPressed: () => _insertSource(widget.onPaste),
+              icon: const Icon(Icons.content_paste, size: 19),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
+}
+
+class _HeadersOption extends StatefulWidget {
+  const _HeadersOption({
+    required this.value,
+    required this.onChanged,
+    super.key,
+  });
+
+  final Map<String, String> value;
+  final ValueChanged<Map<String, String>> onChanged;
+
+  @override
+  State<_HeadersOption> createState() => _HeadersOptionState();
+}
+
+class _HeadersOptionState extends State<_HeadersOption> {
+  late final TextEditingController _controller;
+  String? _errorText;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = TextEditingController(text: jsonEncode(widget.value));
+  }
+
+  @override
+  void didUpdateWidget(covariant _HeadersOption oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.value != widget.value) {
+      _controller.text = jsonEncode(widget.value);
+    }
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  void _saveHeaders() {
+    try {
+      final decoded = jsonDecode(_controller.text);
+      if (decoded is! Map) {
+        throw const FormatException('Headers must be a JSON object');
+      }
+      final headers = <String, String>{};
+      for (final entry in decoded.entries) {
+        if (entry.key is! String || entry.value is! String) {
+          throw const FormatException('Header names and values must be text');
+        }
+        headers[entry.key as String] = entry.value as String;
+      }
+      widget.onChanged(headers);
+      setState(() => _errorText = null);
+    } on FormatException {
+      setState(() => _errorText = 'Enter a JSON object with text values');
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Padding(
+    padding: const EdgeInsets.fromLTRB(16, 10, 16, 14),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'HTTP Headers (JSON)',
+          style: TextStyle(color: EditorColors.mutedText),
+        ),
+        const SizedBox(height: 7),
+        TextField(
+          controller: _controller,
+          minLines: 2,
+          maxLines: 4,
+          onChanged: (_) {
+            if (_errorText != null) setState(() => _errorText = null);
+          },
+          onSubmitted: (_) => _saveHeaders(),
+          onEditingComplete: _saveHeaders,
+          decoration: InputDecoration(
+            isDense: true,
+            filled: true,
+            fillColor: EditorColors.background,
+            border: const OutlineInputBorder(),
+            errorText: _errorText,
+          ),
+        ),
+      ],
+    ),
+  );
+}
+
 class _PanelTitle extends StatelessWidget {
   const _PanelTitle({required this.title});
 
@@ -721,13 +1091,17 @@ class _NumberOption extends StatelessWidget {
     required this.value,
     required this.max,
     required this.onChanged,
+    this.min = 0,
+    this.divisions,
     super.key,
   });
 
   final String label;
   final double value;
+  final double min;
   final double max;
   final ValueChanged<double> onChanged;
+  final int? divisions;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -747,10 +1121,10 @@ class _NumberOption extends StatelessWidget {
           ],
         ),
         Slider(
-          min: 0,
+          min: min,
           max: max,
-          divisions: max.round(),
-          value: value.clamp(0, max),
+          divisions: divisions ?? (max - min).round(),
+          value: value.clamp(min, max),
           onChanged: onChanged,
         ),
       ],

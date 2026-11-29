@@ -46,17 +46,14 @@ class _IPhone extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const bezel = 12.0;
-    const radius = 55.0;
+    const bezel = 0.1;
+    const radius = 34.0;
     return Stack(
       clipBehavior: Clip.none,
       children: [
         // Side buttons: action button and volume on the left, power on the
         // right.
-        _sideButton(left: true, top: 150, height: 34),
-        _sideButton(left: true, top: 215, height: 62),
-        _sideButton(left: true, top: 290, height: 62),
-        _sideButton(left: false, top: 240, height: 96),
+       
         Container(
           padding: const EdgeInsets.all(bezel),
           decoration: BoxDecoration(
@@ -66,7 +63,7 @@ class _IPhone extends StatelessWidget {
               end: Alignment.bottomRight,
               colors: [Color(0xFF8D8A85), Color(0xFF3F3D3A), Color(0xFF8D8A85)],
             ),
-            boxShadow: DeviceFrame._shadow,
+         //   boxShadow: DeviceFrame._shadow,
           ),
           child: Container(
             padding: const EdgeInsets.all(3),
@@ -79,29 +76,9 @@ class _IPhone extends StatelessWidget {
               child: Stack(
                 children: [
                   screen,
-                  const Positioned(
-                    top: 0,
-                    left: 0,
-                    right: 0,
-                    height: 54,
-                    child: _StatusBar(time: '9:41', apple: true),
-                  ),
-                  Positioned(
-                    top: 11,
-                    left: 0,
-                    right: 0,
-                    child: Center(
-                      child: Container(
-                        width: 124,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          color: Colors.black,
-                          borderRadius: BorderRadius.circular(20),
-                        ),
-                      ),
-                    ),
-                  ),
-                  const _HomeIndicator(),
+  
+               
+          
                 ],
               ),
             ),
@@ -245,6 +222,8 @@ class _Window extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final isBrowser = device.kind == DeviceKind.browser;
+
+
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(

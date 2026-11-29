@@ -21,6 +21,43 @@ void main() {
     expect(find.byType(DeviceFrame), findsOneWidget);
   });
 
+  testWidgets('run preview renders a Material app shell and working drawer', (
+    WidgetTester tester,
+  ) async {
+    _setDesktopSize(tester);
+    final manager = await _createManager();
+    await tester.pumpWidget(GusApp(manager: manager));
+
+    await tester.tap(find.byIcon(Icons.visibility));
+    await tester.pumpAndSettle();
+
+    expect(find.byKey(const ValueKey('run-preview-app')), findsOneWidget);
+    expect(find.byKey(const ValueKey('run-preview-scaffold')), findsOneWidget);
+    expect(
+      find.descendant(
+        of: find.byKey(const ValueKey('run-preview-scaffold')),
+        matching: find.text(manager.selectedScreen.name),
+      ),
+      findsOneWidget,
+    );
+    expect(
+      find.byKey(
+        ValueKey(
+          'widget-drop-${manager.selectedScreen.widgetTree.rootNodes.first.id}',
+        ),
+      ),
+      findsNothing,
+    );
+
+    await tester.tap(find.byIcon(Icons.menu).last);
+    await tester.pumpAndSettle();
+    expect(find.text('Preview Home'), findsOneWidget);
+
+    await tester.tap(find.text('Preview Home'));
+    await tester.pumpAndSettle();
+    expect(find.text('Preview Home'), findsNothing);
+  });
+
   testWidgets('Row configuration changes the rendered model', (
     WidgetTester tester,
   ) async {
@@ -97,6 +134,36 @@ void main() {
 
     final changed = manager.selectedScreen.widgetTree.nodeById(column.id)!;
     expect((changed.config as ColumnConfig).spacing, greaterThan(12));
+  });
+
+  testWidgets('image source actions and advanced options are available', (
+    WidgetTester tester,
+  ) async {
+    _setDesktopSize(tester);
+    final manager = await _createManager();
+    await tester.pumpWidget(GusApp(manager: manager));
+
+    await tester.tap(find.byTooltip('Widget tree'));
+    await tester.pumpAndSettle();
+    final image = manager.selectedScreen.widgetTree.nodes.firstWhere(
+      (node) => node.kind == WidgetKind.image,
+    );
+    await tester.tap(find.text(image.name));
+    await tester.pumpAndSettle();
+
+    final chooseFile = find.byTooltip('Choose image file');
+    final pasteSource = find.byTooltip('Paste image, file, or source path');
+    await tester.ensureVisible(chooseFile);
+    expect(chooseFile, findsOneWidget);
+    expect(pasteSource, findsOneWidget);
+
+    final advanced = find.byKey(ValueKey('${image.id}-image-advanced'));
+    await tester.ensureVisible(advanced);
+    await tester.tap(advanced);
+    await tester.pumpAndSettle();
+    expect(find.text('Semantic Label'), findsOneWidget);
+    expect(find.text('Web HTML Element Strategy'), findsOneWidget);
+    expect(find.text('Error Builder'), findsOneWidget);
   });
 
   testWidgets('screen navigation creates and selects screens', (

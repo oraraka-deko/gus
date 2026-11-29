@@ -37,6 +37,51 @@ void main() {
       },
     );
 
+    test('image options round-trip and generate valid source variants', () {
+      const networkImage = ImageConfig(
+        source: 'https://example.com/image.png',
+        scale: 2,
+        semanticLabel: 'Sample image',
+        excludeFromSemantics: true,
+        color: '#FF112233',
+        opacity: 0.6,
+        colorBlendMode: 'multiply',
+        alignment: 'topLeft',
+        repeat: 'repeatX',
+        centerSlice: [1, 2, 30, 40],
+        matchTextDirection: true,
+        gaplessPlayback: true,
+        filterQuality: 'high',
+        isAntiAlias: true,
+        headers: {'Authorization': 'Bearer example'},
+        cacheWidth: 240,
+        cacheHeight: 180,
+        useLogicalCacheSize: true,
+        webHtmlElementStrategy: 'prefer',
+        frameBuilder: 'fadeIn',
+        loadingBuilder: 'progress',
+        errorBuilder: 'icon',
+      );
+      final networkCode = networkImage.toCode(children: const []);
+
+      expect(
+        ImageConfig.fromJson(networkImage.toJson()).toJson(),
+        networkImage.toJson(),
+      );
+      expect(ImageConfig.fromCode(networkCode).toJson(), networkImage.toJson());
+      expect(networkCode, contains('Image.network'));
+      expect(networkCode, contains('loadingBuilder:'));
+      expect(networkCode, contains('headers: const'));
+
+      const assetImage = ImageConfig(
+        source: 'assets/sample.png',
+        loadingBuilder: 'progress',
+      );
+      final assetCode = assetImage.toCode(children: const []);
+      expect(assetCode, contains('Image.asset'));
+      expect(assetCode, isNot(contains('loadingBuilder:')));
+    });
+
     test('widget tree, screen, and project encode and decode', () {
       final app = AppModel.starter();
       final screen = app.initialScreen;

@@ -33,7 +33,13 @@ class WidgetModel {
   bool get supportsChildren =>
       kind == WidgetKind.row ||
       kind == WidgetKind.column ||
-      kind == WidgetKind.listView;
+      kind == WidgetKind.listView ||
+      kind == WidgetKind.sizedBox ||
+      kind == WidgetKind.center ||
+      kind == WidgetKind.container ||
+      kind == WidgetKind.align ||
+      kind == WidgetKind.gridViewCount ||
+      kind == WidgetKind.scrollView;
 
   factory WidgetModel.create(
     WidgetKind kind, {
@@ -52,6 +58,14 @@ class WidgetModel {
       WidgetKind.text => const TextConfig(),
       WidgetKind.editableText => const EditableTextConfig(),
       WidgetKind.listView => const ListViewConfig(),
+      WidgetKind.sizedBox => const SizedBoxConfig(),
+      WidgetKind.center => const CenterConfig(),
+      WidgetKind.container => const ContainerConfig(),
+      WidgetKind.align => const AlignConfig(),
+      WidgetKind.icon => const IconConfig(),
+      WidgetKind.gridViewCount => const GridViewCountConfig(),
+      WidgetKind.spacer => const SpacerConfig(),
+      WidgetKind.scrollView => const ScrollViewConfig(),
     };
     return WidgetModel(
       id: id,
@@ -342,6 +356,14 @@ String _defaultName(WidgetKind kind) => switch (kind) {
   WidgetKind.text => 'Text',
   WidgetKind.editableText => 'Editable Text',
   WidgetKind.listView => 'ListView',
+  WidgetKind.sizedBox => 'SizedBox',
+  WidgetKind.center => 'Center',
+  WidgetKind.container => 'Container',
+  WidgetKind.align => 'Align',
+  WidgetKind.icon => 'Icon',
+  WidgetKind.gridViewCount => 'GridView.count',
+  WidgetKind.spacer => 'Spacer',
+  WidgetKind.scrollView => 'ScrollView',
 };
 
 String _encodeWidgetMetadata(Map<String, dynamic> json) =>

@@ -29,11 +29,19 @@ class _WidgetPaletteState extends State<WidgetPalette> {
       (WidgetKind.textButton, Icons.smart_button_outlined),
       (WidgetKind.image, Icons.image_outlined),
       (WidgetKind.listView, Icons.list_alt_rounded),
+      (WidgetKind.icon, Icons.star_outline_rounded),
     ],
     'Layout Widget': [
       (WidgetKind.column, Icons.view_week_rounded),
       (WidgetKind.row, Icons.view_column_rounded),
       (WidgetKind.listView, Icons.format_list_bulleted_rounded),
+      (WidgetKind.sizedBox, Icons.crop_square_rounded),
+      (WidgetKind.center, Icons.center_focus_strong_rounded),
+      (WidgetKind.container, Icons.widgets_outlined),
+      (WidgetKind.align, Icons.align_horizontal_center_rounded),
+      (WidgetKind.gridViewCount, Icons.grid_view_rounded),
+      (WidgetKind.spacer, Icons.space_bar_rounded),
+      (WidgetKind.scrollView, Icons.swap_vert_rounded),
     ],
   };
 
@@ -218,6 +226,14 @@ class _WidgetGroup extends StatelessWidget {
     WidgetKind.text => 'Text',
     WidgetKind.editableText => 'EditableText',
     WidgetKind.listView => 'ListView',
+    WidgetKind.sizedBox => 'SizedBox',
+    WidgetKind.center => 'Center',
+    WidgetKind.container => 'Container',
+    WidgetKind.align => 'Align',
+    WidgetKind.icon => 'Icon',
+    WidgetKind.gridViewCount => 'GridView.count',
+    WidgetKind.spacer => 'Spacer',
+    WidgetKind.scrollView => 'ScrollView',
   };
 }
 

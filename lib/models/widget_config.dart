@@ -7,7 +7,32 @@ part 'textButton_config.dart';
 part 'text_config.dart';
 part 'editableText_config.dart';
 part 'listview_config.dart';
-enum WidgetKind { row, column, image, textButton, text, editableText, listView }
+part 'sized_box_config.dart';
+part 'center_config.dart';
+part 'container_config.dart';
+part 'align_config.dart';
+part 'icon_config.dart';
+part 'grid_view_count_config.dart';
+part 'spacer_config.dart';
+part 'scroll_view_config.dart';
+
+enum WidgetKind {
+  row,
+  column,
+  image,
+  textButton,
+  text,
+  editableText,
+  listView,
+  sizedBox,
+  center,
+  container,
+  align,
+  icon,
+  gridViewCount,
+  spacer,
+  scrollView,
+}
 
 abstract class WidgetConfig {
   const WidgetConfig();
@@ -17,7 +42,9 @@ abstract class WidgetConfig {
   String toCode({
     required List<String> children,
     Map<String, String> screenRoutes = const {},
-  });
+  }) => throw UnsupportedError(
+    'Code generation is not implemented for ${kind.name}',
+  );
 
   static WidgetConfig fromJson(Map<String, dynamic> json) {
     final kind = WidgetKind.values.byName(json['kind'] as String);
@@ -29,6 +56,14 @@ abstract class WidgetConfig {
       WidgetKind.text => TextConfig.fromJson(json),
       WidgetKind.editableText => EditableTextConfig.fromJson(json),
       WidgetKind.listView => ListViewConfig.fromJson(json),
+      WidgetKind.sizedBox => SizedBoxConfig.fromJson(json),
+      WidgetKind.center => CenterConfig.fromJson(json),
+      WidgetKind.container => ContainerConfig.fromJson(json),
+      WidgetKind.align => AlignConfig.fromJson(json),
+      WidgetKind.icon => IconConfig.fromJson(json),
+      WidgetKind.gridViewCount => GridViewCountConfig.fromJson(json),
+      WidgetKind.spacer => SpacerConfig.fromJson(json),
+      WidgetKind.scrollView => ScrollViewConfig.fromJson(json),
     };
   }
 
@@ -40,13 +75,6 @@ abstract class WidgetConfig {
   String _taggedCode(String expression) =>
       '$expression /*GUS_CONFIG:${_encodeTaggedJson(toJson())}*/';
 }
-
-
-
-
-
-
-
 
 Map<String, dynamic> _decodeTaggedJson(String source, String tag) {
   final match = RegExp('/\\*$tag:([A-Za-z0-9_-]+)\\*/')

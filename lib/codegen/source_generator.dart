@@ -1,6 +1,7 @@
 import 'dart:convert';
 
 import '../models/project_models.dart';
+import '../models/widget_config.dart';
 
 class SourceGenerator {
   const SourceGenerator();
@@ -18,8 +19,27 @@ class SourceGenerator {
       final className = '${_identifier(screen.name)}Screen';
       final fileName = '${_fileName(screen.name)}_screen.dart';
       screenClasses[screen.id] = className;
+      final hasDataImages = screen.widgetTree.nodes.any((node) {
+        final config = node.config;
+        return config is ImageConfig && config.source.startsWith('data:image/');
+      });
+      final hasFileImages = screen.widgetTree.nodes.any((node) {
+        final config = node.config;
+        if (config is! ImageConfig) return false;
+        final source = config.source;
+        return source.isNotEmpty &&
+            !source.startsWith('http://') &&
+            !source.startsWith('https://') &&
+            !source.startsWith('assets/') &&
+            !source.startsWith('data:image/');
+      });
+      final screenImports = [
+        if (hasDataImages) "import 'dart:convert';",
+        if (hasFileImages) "import 'dart:io';",
+        "import 'package:flutter/material.dart';",
+      ].join('\n');
       files['lib/screens/$fileName'] =
-          "import 'package:flutter/material.dart';\n\n"
+          '$screenImports\n\n'
           'class $className extends StatelessWidget {\n'
           '  const $className({super.key});\n\n'
           '  @override\n'

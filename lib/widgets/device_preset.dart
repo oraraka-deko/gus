@@ -6,9 +6,9 @@ enum DeviceKind { phone, tablet, desktop, browser }
 /// Screen sizes the canvas can preview.
 enum DevicePreset {
   iphone('iPhone 16 Pro', 393, 852, DeviceKind.phone, Icons.phone_iphone,
-      safeTop: 59, safeBottom: 34),
+      safeTop: 0, safeBottom: 0),
   android('Pixel 9', 412, 915, DeviceKind.phone, Icons.phone_android,
-      safeTop: 36, safeBottom: 20),
+      safeTop: 0, safeBottom: 0),
   ipad('iPad Air', 820, 1180, DeviceKind.tablet, Icons.tablet_mac,
       safeTop: 24, safeBottom: 20),
   mac('MacBook', 1280, 800, DeviceKind.desktop, Icons.laptop_mac),

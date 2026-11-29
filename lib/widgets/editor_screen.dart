@@ -1,9 +1,13 @@
+import 'dart:convert';
+
+import 'package:file_picker/file_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../codegen/source_exporter.dart';
 import '../codegen/source_generator.dart';
 import '../models/widget_config.dart';
 import '../models/widget_model.dart';
+import '../services/clipboard.dart';
 import '../state/project_state_manager.dart';
 import 'canvas_area.dart';
 import 'editor_drag_data.dart';
@@ -249,6 +253,43 @@ class _EditorScreenState extends State<EditorScreen> {
     }
   }
 
+  Future<String?> _pickImageFile() async {
+    try {
+      final file = await FilePicker.pickFile(type: FileType.image);
+      if (file == null) return null;
+      if (file.path != null) return file.path;
+      final bytes = await file.readAsBytes();
+      final extension = file.extension?.toLowerCase();
+      final mimeType = switch (extension) {
+        'png' => 'image/png',
+        'jpg' || 'jpeg' => 'image/jpeg',
+        'gif' => 'image/gif',
+        'webp' => 'image/webp',
+        'bmp' => 'image/bmp',
+        'svg' => 'image/svg+xml',
+        _ => 'application/octet-stream',
+      };
+      return 'data:$mimeType;base64,${base64Encode(bytes)}';
+    } on Object catch (error) {
+      _showMessage('Unable to select image: $error');
+      return null;
+    }
+  }
+
+  Future<String?> _pasteImageSource() async {
+    try {
+      final source = await clipboardReadAndWriteFiles(null);
+      if (source == null || source.trim().isEmpty) {
+        _showMessage('Clipboard does not contain an image or source path');
+        return null;
+      }
+      return source.trim();
+    } on Object catch (error) {
+      _showMessage('Unable to paste image source: $error');
+      return null;
+    }
+  }
+
   void _updateWidget(WidgetModel widget, WidgetConfig config) {
     _run(() => manager.updateWidget(widget.id, config: config));
   }
@@ -317,6 +358,9 @@ class _EditorScreenState extends State<EditorScreen> {
                           child: CanvasArea(
                             zoom: _zoom,
                             tree: screen.widgetTree,
+                            appName: manager.activeApp.name,
+                            screenName: screen.name,
+                            isRunMode: _previewMode,
                             selectedWidgetId: manager.selectedWidgetId,
                             hoveredWidgetId: _hoveredWidgetId,
                             onSelectWidget: manager.selectWidget,
@@ -344,6 +388,8 @@ class _EditorScreenState extends State<EditorScreen> {
                               selectedWidget: selectedWidget,
                               onScreenChanged: manager.selectScreen,
                               onUpdateWidget: _updateWidget,
+                              onPickImageFile: _pickImageFile,
+                              onPasteImageSource: _pasteImageSource,
                               onWidgetStatusChanged: _updateWidgetStatus,
                               onMoveUp: () => _run(
                                 () =>
