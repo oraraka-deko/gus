@@ -1,7 +1,7 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:gus/main.dart';
-import 'package:gus/models/widget_config.dart';
+import 'package:gus/models/widgets/widget_config.dart';
 import 'package:gus/state/project_state_manager.dart';
 import 'package:gus/state/project_storage.dart';
 import 'package:gus/widgets/device_frame.dart';

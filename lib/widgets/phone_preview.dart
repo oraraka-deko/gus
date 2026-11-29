@@ -2,8 +2,8 @@ import 'dart:convert';
 
 import 'package:material_ui/material_ui.dart';
 
-import '../models/widget_config.dart';
-import '../models/widget_model.dart';
+import '../models/widgets/widget_config.dart';
+import '../models/widgets/widget_model.dart';
 import 'editor_drag_data.dart';
 import 'editor_theme.dart';
 import 'local_image_provider.dart';
@@ -48,10 +48,8 @@ class PhonePreview extends StatelessWidget {
           )
         : Align(
             alignment: Alignment.topCenter,
-            child: Padding(
-              padding: EdgeInsets.only(top: isRunMode ? 0 : 90),
-              child: _buildNode(roots.first, interactive: !isRunMode),
-            ),
+            child: _buildNode(roots.first, interactive: !isRunMode),
+           
           );
     return MaterialApp(
       key: const ValueKey('run-preview-app'),
@@ -111,44 +109,33 @@ class PhonePreview extends StatelessWidget {
           ),
         );
       case TextButtonConfig():
-        content = SizedBox(
-          width: 150,
-          height: 40,
-          child: FilledButton(
-            onPressed: () {},
-            style: FilledButton.styleFrom(
-              backgroundColor: Colors.white,
-              foregroundColor: EditorColors.accent,
-              shape: const StadiumBorder(),
-              elevation: 0,
-            ),
-            child: Text(config.label),
+        content = FilledButton(
+          onPressed: () {},
+          style: FilledButton.styleFrom(
+            backgroundColor: Colors.white,
+            foregroundColor: EditorColors.accent,
+            shape: const StadiumBorder(),
+            elevation: 0,
           ),
+          child: Text(config.label),
         );
       case EditableTextConfig():
-        content = SizedBox(
-          width: 220,
-          child: TextFormField(
-            key: ValueKey('${model.id}-${config.initialText}'),
-            initialValue: config.initialText,
-            maxLines: config.maxLines,
-            obscureText: config.obscureText,
-            decoration: InputDecoration(hintText: config.hintText),
-          ),
+        content = TextFormField(
+          key: ValueKey('${model.id}-${config.initialText}'),
+          initialValue: config.initialText,
+          maxLines: config.maxLines,
+          obscureText: config.obscureText,
+          decoration: InputDecoration(hintText: config.hintText),
         );
       case ListViewConfig():
-        content = SizedBox(
-          width: 250,
-          height: 300,
-          child: ListView(
-            scrollDirection: config.scrollDirection == 'horizontal'
-                ? Axis.horizontal
-                : Axis.vertical,
-            reverse: config.reverse,
-            padding: EdgeInsets.all(config.padding),
-            shrinkWrap: config.shrinkWrap,
-            children: children,
-          ),
+        content = ListView(
+          scrollDirection: config.scrollDirection == 'horizontal'
+              ? Axis.horizontal
+              : Axis.vertical,
+          reverse: config.reverse,
+          padding: EdgeInsets.all(config.padding),
+          shrinkWrap: config.shrinkWrap,
+          children: children,
         );
     }
     if (!interactive) return content;

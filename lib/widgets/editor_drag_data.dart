@@ -1,4 +1,4 @@
-import '../models/widget_config.dart';
+import '../models/widgets/widget_config.dart';
 
 sealed class EditorDragData {
   const EditorDragData();

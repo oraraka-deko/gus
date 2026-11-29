@@ -3,8 +3,8 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../models/project_models.dart';
-import '../models/widget_config.dart';
-import '../models/widget_model.dart';
+import '../models/widgets/widget_config.dart';
+import '../models/widgets/widget_model.dart';
 import 'project_storage.dart';
 
 class ProjectStateManager extends ChangeNotifier {

@@ -4,8 +4,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:gus/codegen/source_exporter.dart';
 import 'package:gus/codegen/source_generator.dart';
 import 'package:gus/models/project_models.dart';
-import 'package:gus/models/widget_config.dart';
-import 'package:gus/models/widget_model.dart';
+import 'package:gus/models/widgets/widget_config.dart';
+import 'package:gus/models/widgets/widget_model.dart';
 import 'package:gus/state/project_state_manager.dart';
 import 'package:gus/state/project_storage.dart';
 

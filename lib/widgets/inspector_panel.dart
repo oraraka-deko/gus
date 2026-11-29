@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/project_models.dart';
-import '../models/widget_config.dart';
-import '../models/widget_model.dart';
+import '../models/widgets/widget_config.dart';
+import '../models/widgets/widget_model.dart';
 import 'editor_theme.dart';
 
 class InspectorPanel extends StatelessWidget {

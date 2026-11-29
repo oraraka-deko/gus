@@ -1,7 +1,7 @@
 import 'dart:convert';
 import 'dart:io';
 
-import 'package:gus/models/widget_model.dart' show createModelId;
+import 'package:gus/models/widgets/widget_model.dart' show createModelId;
 import 'package:pasteboard/pasteboard.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';

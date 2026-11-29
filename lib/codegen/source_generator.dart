@@ -1,7 +1,7 @@
 import 'dart:convert';
 
 import '../models/project_models.dart';
-import '../models/widget_config.dart';
+import '../models/widgets/widget_config.dart';
 
 class SourceGenerator {
   const SourceGenerator();

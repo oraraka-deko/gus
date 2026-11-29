@@ -1,6 +1,6 @@
 import 'dart:convert';
 
-import 'widget_model.dart';
+import 'widgets/widget_model.dart';
 
 class ScreenModel {
   ScreenModel({

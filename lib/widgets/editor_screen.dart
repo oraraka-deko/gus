@@ -5,8 +5,8 @@ import 'package:material_ui/material_ui.dart';
 
 import '../codegen/source_exporter.dart';
 import '../codegen/source_generator.dart';
-import '../models/widget_config.dart';
-import '../models/widget_model.dart';
+import '../models/widgets/widget_config.dart';
+import '../models/widgets/widget_model.dart';
 import '../services/clipboard.dart';
 import '../state/project_state_manager.dart';
 import 'canvas_area.dart';
@@ -33,6 +33,7 @@ class _EditorScreenState extends State<EditorScreen> {
   String? _hoveredWidgetId;
   bool _previewMode = false;
   double _zoom = 1;
+  Offset _canvasPanOffset = Offset.zero;
 
   ProjectStateManager get manager => widget.manager;
 
@@ -80,6 +81,23 @@ class _EditorScreenState extends State<EditorScreen> {
           manager.moveWidgetTo(widgetId, targetId);
       }
       setState(() {});
+    });
+  }
+
+  void _changeZoom(double amount) {
+    setState(() {
+      _zoom = (_zoom + amount).clamp(0.5, 5).toDouble();
+    });
+  }
+
+  void _panCanvas(Offset delta) {
+    setState(() => _canvasPanOffset += delta);
+  }
+
+  void _resetCanvasView() {
+    setState(() {
+      _zoom = 1;
+      _canvasPanOffset = Offset.zero;
     });
   }
 
@@ -357,6 +375,7 @@ class _EditorScreenState extends State<EditorScreen> {
                         Expanded(
                           child: CanvasArea(
                             zoom: _zoom,
+                            panOffset: _canvasPanOffset,
                             tree: screen.widgetTree,
                             appName: manager.activeApp.name,
                             screenName: screen.name,
@@ -367,16 +386,10 @@ class _EditorScreenState extends State<EditorScreen> {
                             onHoverWidget: (id) =>
                                 setState(() => _hoveredWidgetId = id),
                             onDropWidget: _dropWidget,
-                            onZoomOut: () => setState(
-                              () => _zoom = (_zoom - 0.1)
-                                  .clamp(0.7, 1.2)
-                                  .toDouble(),
-                            ),
-                            onZoomIn: () => setState(
-                              () => _zoom = (_zoom + 0.1)
-                                  .clamp(0.7, 1.2)
-                                  .toDouble(),
-                            ),
+                            onZoomOut: () => _changeZoom(-0.1),
+                            onZoomIn: () => _changeZoom(0.1),
+                            onPanBy: _panCanvas,
+                            onResetView: _resetCanvasView,
                           ),
                         ),
                         if (showInspector)

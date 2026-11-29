@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../models/widget_config.dart';
+import '../models/widgets/widget_config.dart';
 import 'editor_drag_data.dart';
 import 'editor_theme.dart';
 
