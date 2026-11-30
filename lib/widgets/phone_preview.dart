@@ -1,5 +1,7 @@
 import 'dart:convert';
 
+import 'package:flutter_context_menu/flutter_context_menu.dart';
+import 'package:gus/state/global.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/widgets/widget_config.dart';
@@ -7,11 +9,12 @@ import '../models/widgets/widget_model.dart';
 import 'editor_drag_data.dart';
 import 'editor_theme.dart';
 import 'local_image_provider.dart';
-
+import 'context_menu.dart';
 
 part 'widgets/shared.dart';
 part 'widgets/image_widget.dart';
 part 'widgets/row_widget.dart';
+part 'widgets/column_widget.dart';
 class PhonePreview extends StatelessWidget {
   const PhonePreview({
     required this.tree,
@@ -50,7 +53,7 @@ class PhonePreview extends StatelessWidget {
                   : 'Drop a widget here',
             ),
           )
-        : _buildNode(roots.first, interactive: !isRunMode);
+        : _buildNode(context,roots.first, interactive: !isRunMode);
     return MaterialApp(
       key: const ValueKey('run-preview-app'),
       debugShowCheckedModeBanner: false,
@@ -69,30 +72,29 @@ class PhonePreview extends StatelessWidget {
     );
   }
 
-  Widget _buildNode(WidgetModel model, {required bool interactive}) {
+  Widget _buildNode(BuildContext context,WidgetModel model, {required bool interactive}) {
     final children = tree
         .childrenOf(model.id)
         .where((child) => child.isVisible)
-        .map((child) => _buildNode(child, interactive: interactive))
+        .map((child) => _buildNode(context,child, interactive: interactive))
         .toList();
     final config = model.config;
     late final Widget content;
     switch (config) {
       case RowConfig():
-        content = RowWidget(config: config, children: children);
-      case ColumnConfig():
-        final spacedChildren = <Widget>[];
+       final sortedChildren = <Widget>[];
         for (var index = 0; index < children.length; index++) {
-          spacedChildren.add(children[index]);
+          sortedChildren.add(children[index]);
         }
-        content = Column(
-          mainAxisAlignment: _mainAxis(config.mainAxisAlignment),
-          crossAxisAlignment: _crossAxis(config.crossAxisAlignment),
-          mainAxisSize: _mainAxisSize(config.mainAxisSize),
-          children: spacedChildren,
-        );
+        content = !isRealTimeAPP?ContextMenuRegion(contextMenu: WidgetTreeContextMenu().showCMR(context: context, widgetId: model.id), child: RowWidget(config: config, children: sortedChildren),): RowWidget(config: config, children: sortedChildren);
+      case ColumnConfig():
+        final sortedChildren = <Widget>[];
+        for (var index = 0; index < children.length; index++) {
+          sortedChildren.add(children[index]);
+        }
+        content = !isRealTimeAPP?ContextMenuRegion(contextMenu: WidgetTreeContextMenu().showCMR(context: context, widgetId: model.id), child:ColumnWidget(config:config,children:sortedChildren)):ColumnWidget(config:config,children:sortedChildren);
       case ImageConfig():
-        content = ImageWidget(config:config);
+        content = !isRealTimeAPP?ContextMenuRegion(contextMenu: WidgetTreeContextMenu().showCMR(context: context, widgetId: model.id), child: ImageWidget(config:config)):ImageWidget(config:config);
       case TextConfig():
         content = Text(
           config.data,

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// The kind of device frame drawn around the canvas.
 enum DeviceKind { phone, tablet, desktop, browser }

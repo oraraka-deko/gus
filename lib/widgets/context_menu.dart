@@ -15,9 +15,9 @@ typedef WidgetActionCallback = void Function(String? widgetId);
 class WidgetTreeContextMenu {
   /// Shows the context menu at [position] for the given [widgetId]
   /// and returns the selected/acted-upon widget ID if an item was clicked.
-  static Future<String?> show({
+  ContextMenu showCMR({
     required BuildContext context,
-    required Offset position,
+  //  required Offset position,
     required String widgetId,
     String headerTitle = 'List Widget',
     List<SelectableWidgetNode> selectableWidgets = const [
@@ -29,19 +29,19 @@ class WidgetTreeContextMenu {
     WidgetActionCallback? onMoveDown,
     WidgetActionCallback? onSelectWidget,
     WidgetActionCallback? onDeleteWidget,
-  }) async {
-    final entries = <ContextMenuEntry<String>>[
+  })  {
+    final entries = <ContextMenuEntry>[
       // Top Header ("List Widget")
       MenuHeader(text: headerTitle),
       const MenuDivider(),
 
       // Wrap & Add Child Section
-      MenuItem<String>(
+      MenuItem(
         label: Text('Wrap Widget (Ctrl+B)'),
         value: widgetId,
         onSelected: (id) => onWrapWidget?.call(id),
       ),
-      MenuItem<String>(
+      MenuItem(
         label: Text('Add Child Widget (Ctrl+A)'),
         value: widgetId,
         onSelected: (id) => onAddChildWidget?.call(id),
@@ -49,12 +49,12 @@ class WidgetTreeContextMenu {
       const MenuDivider(),
 
       // Move Section (Using clean Unicode arrows instead of missing glyph boxes)
-      MenuItem<String>(
+      MenuItem(
         label: Text('Move Up (↑ Key)'),
         value: widgetId,
         onSelected: (id) => onMoveUp?.call(id),
       ),
-      MenuItem<String>(
+      MenuItem(
         label: Text('Move Down (↓ Key)'),
         value: widgetId,
         onSelected: (id) => onMoveDown?.call(id),
@@ -64,7 +64,7 @@ class WidgetTreeContextMenu {
       // Select Parent/Ancestor Widget Section
       const MenuHeader(text: 'Select Widget...'),
       ...selectableWidgets.map(
-        (node) => MenuItem<String>(
+        (node) => MenuItem(
           label: Text(node.label),
           value: node.id, // Returns this specific ancestor's widgetId
           onSelected: (selectedId) => onSelectWidget?.call(selectedId),
@@ -73,7 +73,7 @@ class WidgetTreeContextMenu {
       const MenuDivider(),
 
       // Delete Section
-      MenuItem<String>(
+      MenuItem(
         label: Text('Delete Widget (Delete Key)'),
         value: widgetId,
         onSelected: (id) => onDeleteWidget?.call(id),
@@ -81,9 +81,9 @@ class WidgetTreeContextMenu {
     ];
 
     // Dark theme matching your screenshot
-    final menu = ContextMenu<String>(
+    final menu = ContextMenu(
       entries: entries,
-      position: position,
+    //  position: position,
       padding: const EdgeInsets.symmetric(vertical: 4.0),
       borderRadius: BorderRadius.circular(4.0),
       boxDecoration: BoxDecoration(
@@ -97,6 +97,7 @@ class WidgetTreeContextMenu {
     );
 
     // Displays the menu and returns the `value` (widgetId) of the clicked MenuItem
-    return await showContextMenu<String>(context, contextMenu: menu);
+    return menu;
+    //await showContextMenu(context, contextMenu: menu);
   }
 }

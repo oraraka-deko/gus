@@ -41,7 +41,7 @@ List<Widget> _configFields(WidgetModel widget) {
           key: ValueKey('${widget.id}-spacing'),
           label: 'Child Spacing',
           value: config.spacing,
-          max: 48,
+          max: 150,
           onChanged: (value) => update(config.copyWith(spacing: value)),
         ),
         _EnumOption<String>(
@@ -88,7 +88,6 @@ List<Widget> _configFields(WidgetModel widget) {
               mainAxisAlignment: value,
               crossAxisAlignment: config.crossAxisAlignment,
               mainAxisSize: config.mainAxisSize,
-              padding: config.padding,
               spacing: config.spacing,
             ),
           ),
@@ -103,7 +102,6 @@ List<Widget> _configFields(WidgetModel widget) {
               mainAxisAlignment: config.mainAxisAlignment,
               crossAxisAlignment: value,
               mainAxisSize: config.mainAxisSize,
-              padding: config.padding,
               spacing: config.spacing,
             ),
           ),
@@ -118,40 +116,41 @@ List<Widget> _configFields(WidgetModel widget) {
               mainAxisAlignment: config.mainAxisAlignment,
               crossAxisAlignment: config.crossAxisAlignment,
               mainAxisSize: value,
-              padding: config.padding,
               spacing: config.spacing,
             ),
           ),
         ),
-        _NumberOption(
-          key: ValueKey('${widget.id}-padding'),
-          label: 'Padding',
-          value: config.padding,
-          max: 48,
-          onChanged: (value) => update(
-            ColumnConfig(
-              mainAxisAlignment: config.mainAxisAlignment,
-              crossAxisAlignment: config.crossAxisAlignment,
-              mainAxisSize: config.mainAxisSize,
-              padding: value,
-              spacing: config.spacing,
-            ),
-          ),
-        ),
-        _NumberOption(
+      
+             _NumberOption(
           key: ValueKey('${widget.id}-spacing'),
           label: 'Child Spacing',
           value: config.spacing,
-          max: 48,
-          onChanged: (value) => update(
-            ColumnConfig(
-              mainAxisAlignment: config.mainAxisAlignment,
-              crossAxisAlignment: config.crossAxisAlignment,
-              mainAxisSize: config.mainAxisSize,
-              padding: config.padding,
-              spacing: value,
-            ),
-          ),
+          max: 150,
+          onChanged: (value) => update(config.copyWith(spacing: value)),
+        ),
+        _EnumOption<String>(
+          key: ValueKey('${widget.id}-text-direction'),
+          label: 'Text Direction',
+          value: config.textDirection,
+          values: const ['ltr', 'rtl'],
+          onChanged: (value) =>
+              update(config.copyWith(textDirection: value)),
+        ),
+        _EnumOption<String>(
+          key: ValueKey('${widget.id}-vertical-direction'),
+          label: 'Vertical Direction',
+          value: config.verticalDirection,
+          values: const ['down', 'up'],
+          onChanged: (value) =>
+              update(config.copyWith(verticalDirection: value)),
+        ),
+        _EnumOption<String>(
+          key: ValueKey('${widget.id}-text-baseline'),
+          label: 'Text Baseline',
+          value: config.textBaseline,
+          values: const ['alphabetic', 'ideographic'],
+          onChanged: (value) =>
+              update(config.copyWith(textBaseline: value)),
         ),
       ];
     case TextConfig():

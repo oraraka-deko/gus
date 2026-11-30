@@ -1,6 +1,6 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'device_preset.dart';
 
@@ -88,26 +88,26 @@ class _IPhone extends StatelessWidget {
     );
   }
 
-  Widget _sideButton({
-    required bool left,
-    required double top,
-    required double height,
-  }) {
-    return Positioned(
-      top: top,
-      left: left ? -3 : null,
-      right: left ? null : -3,
-      child: Container(
-        width: 5,
-        height: height,
-        decoration: BoxDecoration(
-          color: const Color(0xFF5E5B57),
-          borderRadius: BorderRadius.circular(3),
-        ),
-      ),
-    );
-  }
-}
+//   Widget _sideButton({
+//     required bool left,
+//     required double top,
+//     required double height,
+//   }) {
+//     return Positioned(
+//       top: top,
+//       left: left ? -3 : null,
+//       right: left ? null : -3,
+//       child: Container(
+//         width: 5,
+//         height: height,
+//         decoration: BoxDecoration(
+//           color: const Color(0xFF5E5B57),
+//           borderRadius: BorderRadius.circular(3),
+//         ),
+//       ),
+//     );
+//   }
+ }
 
 class _AndroidPhone extends StatelessWidget {
   const _AndroidPhone({required this.screen, required this.device});

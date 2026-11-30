@@ -1,6 +1,5 @@
 import 'dart:convert';
 
-import 'package:material_ui/material_ui.dart';
 
 part 'row_config.dart';
 part 'column_config.dart';
