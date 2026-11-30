@@ -15,7 +15,15 @@ void main() {
       'widget configurations round-trip through JSON and generated code',
       () {
         final configs = <WidgetConfig>[
-          const RowConfig(mainAxisAlignment: 'spaceBetween', padding: 8),
+          const RowConfig(
+            mainAxisAlignment: 'spaceBetween',
+            crossAxisAlignment: 'baseline',
+            mainAxisSize: 'min',
+            textDirection: 'rtl',
+            verticalDirection: 'down',
+            textBaseline: 'ideographic',
+            spacing: 8,
+          ),
           const ColumnConfig(spacing: 20, padding: 4),
           const ImageConfig(source: 'assets/logo.png', fit: 'cover'),
           const TextButtonConfig(label: 'Continue'),

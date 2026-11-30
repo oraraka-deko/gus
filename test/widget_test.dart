@@ -5,8 +5,41 @@ import 'package:gus/models/widgets/widget_config.dart';
 import 'package:gus/state/project_state_manager.dart';
 import 'package:gus/state/project_storage.dart';
 import 'package:gus/widgets/device_frame.dart';
+import 'package:gus/widgets/phone_preview.dart';
 
 void main() {
+  testWidgets('RowWidget applies its configuration to the native Row', (
+    WidgetTester tester,
+  ) async {
+    const config = RowConfig(
+      mainAxisAlignment: 'spaceBetween',
+      crossAxisAlignment: 'baseline',
+      mainAxisSize: 'min',
+      textDirection: 'rtl',
+      verticalDirection: 'down',
+      textBaseline: 'ideographic',
+      spacing: 8,
+    );
+    await tester.pumpWidget(
+      MaterialApp(
+        home: RowWidget(
+          config: config,
+          children: const [Text('First'), Text('Second')],
+        ),
+      ),
+    );
+
+    final row = tester.widget<Row>(find.byType(Row));
+    expect(row.mainAxisAlignment, MainAxisAlignment.spaceBetween);
+    expect(row.crossAxisAlignment, CrossAxisAlignment.baseline);
+    expect(row.mainAxisSize, MainAxisSize.min);
+    expect(row.textDirection, TextDirection.rtl);
+    expect(row.verticalDirection, VerticalDirection.down);
+    expect(row.textBaseline, TextBaseline.ideographic);
+    expect(row.spacing, 8);
+    expect(row.children, hasLength(2));
+  });
+
   testWidgets('renders the editor palette and model-backed preview', (
     WidgetTester tester,
   ) async {

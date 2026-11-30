@@ -1,4 +1,3 @@
-
 part of 'widget_config.dart';
 
 class RowConfig extends WidgetConfig {
@@ -6,12 +5,37 @@ class RowConfig extends WidgetConfig {
     this.mainAxisAlignment = 'center',
     this.crossAxisAlignment = 'center',
     this.mainAxisSize = 'max',
-    this.padding = 0,
+    this.textDirection = 'ltr',
+    this.verticalDirection = 'up',
+    this.textBaseline = 'alphabetic',
+    this.spacing = 0,
   });
+
   final String mainAxisAlignment;
   final String crossAxisAlignment;
   final String mainAxisSize;
-  final double padding;
+  final String verticalDirection;
+  final String textDirection;
+  final String textBaseline;
+  final double spacing;
+
+  RowConfig copyWith({
+    String? mainAxisAlignment,
+    String? crossAxisAlignment,
+    String? mainAxisSize,
+    String? verticalDirection,
+    String? textDirection,
+    String? textBaseline,
+    double? spacing,
+  }) => RowConfig(
+    mainAxisAlignment: mainAxisAlignment ?? this.mainAxisAlignment,
+    crossAxisAlignment: crossAxisAlignment ?? this.crossAxisAlignment,
+    mainAxisSize: mainAxisSize ?? this.mainAxisSize,
+    verticalDirection: verticalDirection ?? this.verticalDirection,
+    textDirection: textDirection ?? this.textDirection,
+    textBaseline: textBaseline ?? this.textBaseline,
+    spacing: spacing ?? this.spacing,
+  );
 
   @override
   WidgetKind get kind => WidgetKind.row;
@@ -20,7 +44,10 @@ class RowConfig extends WidgetConfig {
     mainAxisAlignment: json['mainAxisAlignment'] as String? ?? 'center',
     crossAxisAlignment: json['crossAxisAlignment'] as String? ?? 'center',
     mainAxisSize: json['mainAxisSize'] as String? ?? 'max',
-    padding: (json['padding'] as num?)?.toDouble() ?? 0,
+    spacing: (json['spacing'] as num?)?.toDouble() ?? 0,
+    verticalDirection: json['verticalDirection'] as String? ?? 'up',
+    textDirection: json['textDirection'] as String? ?? 'ltr',
+    textBaseline: json['textBaseline'] as String? ?? 'alphabetic',
   );
 
   factory RowConfig.fromCode(String code) {
@@ -35,7 +62,10 @@ class RowConfig extends WidgetConfig {
     'mainAxisAlignment': mainAxisAlignment,
     'crossAxisAlignment': crossAxisAlignment,
     'mainAxisSize': mainAxisSize,
-    'padding': padding,
+    'spacing': spacing,
+    'textBaseline': textBaseline,
+    'verticalDirection': verticalDirection,
+    'textDirection': textDirection,
   };
 
   @override
@@ -43,10 +73,14 @@ class RowConfig extends WidgetConfig {
     required List<String> children,
     Map<String, String> screenRoutes = const {},
   }) => _taggedCode(
-    'Padding(padding: EdgeInsets.all($padding), child: Row('
+    'Row('
     'mainAxisAlignment: MainAxisAlignment.$mainAxisAlignment, '
     'crossAxisAlignment: CrossAxisAlignment.$crossAxisAlignment, '
     'mainAxisSize: MainAxisSize.$mainAxisSize, '
-    'children: [${children.join(', ')}]))',
+    'textDirection: TextDirection.$textDirection, '
+    'verticalDirection: VerticalDirection.$verticalDirection, '
+    'textBaseline: TextBaseline.$textBaseline, '
+    'spacing: $spacing, '
+    'children: [${children.join(', ')}])',
   );
 }
